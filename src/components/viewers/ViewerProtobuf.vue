@@ -40,7 +40,7 @@ import { getData } from '@/protobufRaw';
 const protobuf = require('protobufjs');
 const fs = require('fs');
 const path = require('path');
-const { dialog, app } = require('electron').remote;
+const { ipcRenderer } = require('electron');
 
 const DECODE_FAILED = 'Protobuf Decode Failed!';
 
@@ -128,7 +128,7 @@ export default {
       return JSON.stringify(this.newContent);
     },
     selectProto() {
-      dialog.showOpenDialog({
+      ipcRenderer.invoke('showOpenDialog', {
         securityScopedBookmarks: true,
         properties: ['openFile', 'multiSelections'],
         filters: [
@@ -137,7 +137,7 @@ export default {
             extensions: ['proto'],
           },
         ],
-      }).then((result) => {
+      }, false).then((result) => {
         if (result.canceled) return;
 
         this.loadProtoFiles(result.filePaths || [], result.bookmarks || [], true);
@@ -230,7 +230,7 @@ export default {
       this.selectedType = 'Rawproto';
     },
     accessBookmarks(bookmarks = []) {
-      const closers = [];
+      const tokens = [];
 
       (bookmarks || []).forEach((bookmark) => {
         if (!bookmark) {
@@ -238,15 +238,15 @@ export default {
         }
 
         try {
-          const close = app.startAccessingSecurityScopedResource(bookmark);
-          (typeof close === 'function') && closers.push(close);
+          const token = ipcRenderer.sendSync('startAccessingSecurityScopedResource', bookmark);
+          token && tokens.push(token);
         } catch (e) {
           this.$message.error(e.message);
         }
       });
 
       return () => {
-        closers.forEach(close => close());
+        tokens.forEach(token => ipcRenderer.sendSync('stopAccessingSecurityScopedResource', token));
       };
     },
     pickBestType() {

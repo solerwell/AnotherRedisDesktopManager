@@ -25,10 +25,10 @@ jobs:
       - name: Load MSVC Compiler Env
         uses: ilammy/msvc-dev-cmd@v1
 
-      - name: Setup Node.js 16.x
+      - name: Setup Node.js 24.x
         uses: actions/setup-node@v4
         with:
-          node-version: '16.x'
+          node-version: '24.x'
           cache: 'npm'
 
       - name: Get latest tag
@@ -48,6 +48,9 @@ jobs:
       - name: Install & Build Appx
         # env:
         #   GH_TOKEN: ${{ secrets.GH_TOKEN }}
+        env:
+          # webpack 4 needs the legacy openssl provider on node >= 17
+          NODE_OPTIONS: --openssl-legacy-provider
         run: |
           npm ci
           npm run pack:prepare

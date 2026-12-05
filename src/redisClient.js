@@ -1,7 +1,7 @@
 import Redis from 'ioredis';
 import { createTunnel } from 'tunnel-ssh';
 import vue from '@/main.js';
-import { remote } from 'electron';
+import { ipcRenderer } from 'electron';
 import { writeCMD } from '@/commands.js';
 
 const fs = require('fs');
@@ -420,14 +420,15 @@ export default {
       return undefined;
     }
 
+    let bookmarkToken = null;
+
     try {
       // mac app store version, read through bookmark
       if (bookmark) {
-        const bookmarkClose = remote.app.startAccessingSecurityScopedResource(bookmark);
+        bookmarkToken = ipcRenderer.sendSync('startAccessingSecurityScopedResource', bookmark);
       }
 
       const content = fs.readFileSync(file);
-      (typeof bookmarkClose === 'function') && bookmarkClose();
 
       return content;
     } catch (e) {
@@ -436,6 +437,8 @@ export default {
       vue.$bus.$emit('closeConnection');
 
       return undefined;
+    } finally {
+      bookmarkToken && ipcRenderer.sendSync('stopAccessingSecurityScopedResource', bookmarkToken);
     }
   },
 };

@@ -199,6 +199,18 @@ npm run pack:mac
 npm run pack:linux
 ```
 
+Or use the wrapper scripts, which add a Node version check, install when needed,
+the prepare step and a native-platform guard (each target must be built on its
+own OS; cross-OS releases come from CI):
+
+```bash
+./pack/bin/pack.sh linux        # or win / win32 / mac; defaults to the host platform
+```
+
+```powershell
+pwsh -File pack/bin/pack.ps1 -Target win
+```
+
 
 ## Custom Viewer
 

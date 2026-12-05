@@ -16,6 +16,10 @@ jobs:
 
     runs-on: ubuntu-latest
 
+    env:
+      # webpack 4 needs the legacy openssl provider on node >= 17
+      NODE_OPTIONS: --openssl-legacy-provider
+
     steps:
 
     - name: Checkout selected branch
@@ -24,10 +28,10 @@ jobs:
         ref: ${{ github.event.inputs.select_branch }}
 
 
-    - name: Use Node.js 16
+    - name: Use Node.js 24
       uses: actions/setup-node@v4
       with:
-        node-version: 16
+        node-version: 24
 
     - name: Install snapcraft
       run: sudo snap install snapcraft --classic --channel=8.x/stable

@@ -65,9 +65,10 @@ function createWindow() {
     autoHideMenuBar: true,
     webPreferences: {
       nodeIntegration: true,
-      // add this to keep 'remote' module avaiable. Tips: it will be removed in electron 14
-      enableRemoteModule: true,
       contextIsolation: false,
+      // sandbox defaults to true since electron 20,
+      // nodeIntegration requires it to be disabled explicitly
+      sandbox: false,
     },
   });
 
@@ -185,6 +186,46 @@ nativeTheme.on('updated', () => {
 });
 
 ipcMain.handle('getTempPath', (event, arg) => app.getPath('temp'));
+
+// ---- replacements for the 'remote' module (removed in electron 14) ----
+
+// file pickers used by ConnectionMenu / FileInput / ViewerProtobuf
+ipcMain.handle('showOpenDialog', (event, options, withWindow = true) => {
+  const win = withWindow ? BrowserWindow.fromWebContents(event.sender) : null;
+  return win ? dialog.showOpenDialog(win, options) : dialog.showOpenDialog(options);
+});
+
+// macOS MAS security-scoped bookmarks.
+// sendSync keeps the synchronous semantics remote calls had;
+// a token stands in for the closer function remote used to return.
+const bookmarkClosers = new Map();
+let bookmarkTokenSeq = 0;
+
+ipcMain.on('startAccessingSecurityScopedResource', (event, bookmark) => {
+  event.returnValue = null;
+
+  if (process.platform !== 'darwin' || !bookmark) {
+    return;
+  }
+
+  try {
+    const close = app.startAccessingSecurityScopedResource(bookmark);
+    if (typeof close === 'function') {
+      const token = ++bookmarkTokenSeq;
+      bookmarkClosers.set(token, close);
+      event.returnValue = token;
+    }
+  } catch (e) {}
+});
+
+ipcMain.on('stopAccessingSecurityScopedResource', (event, token) => {
+  const close = bookmarkClosers.get(token);
+  if (close) {
+    bookmarkClosers.delete(token);
+    try { close(); } catch (e) {}
+  }
+  event.returnValue = true;
+});
 
 // for mac copy paset shortcut
 if (process.platform === 'darwin') {

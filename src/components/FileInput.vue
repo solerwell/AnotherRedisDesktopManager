@@ -19,7 +19,7 @@
 </template>
 
 <script type="text/javascript">
-import { remote } from 'electron';
+import { ipcRenderer } from 'electron';
 
 export default {
   props: {
@@ -40,7 +40,7 @@ export default {
       this.showFileSelector();
     },
     showFileSelector() {
-      remote.dialog.showOpenDialog(remote.getCurrentWindow(), {
+      ipcRenderer.invoke('showOpenDialog', {
         securityScopedBookmarks: true,
         properties: ['openFile', 'showHiddenFiles'],
       }).then((reply) => {

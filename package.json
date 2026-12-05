@@ -5,9 +5,9 @@
   "author": "qii404",
   "private": true,
   "scripts": {
-    "dev": "webpack serve --mode development --progress --config build/webpack.dev.conf.js",
+    "dev": "cross-env NODE_OPTIONS=--openssl-legacy-provider webpack serve --mode development --progress --config build/webpack.dev.conf.js",
     "start": "npm run dev",
-    "build": "node build/build.js",
+    "build": "cross-env NODE_OPTIONS=--openssl-legacy-provider node build/build.js",
     "electron": "cross-env ARDM_ENV=development electron pack/electron",
     "lint": "eslint --ext js,vue src --fix",
     "lint:init": "eslint --init",
@@ -74,15 +74,15 @@
     "copy-webpack-plugin": "^4.6.0",
     "cross-env": "^5.2.0",
     "css-loader": "^0.28.0",
-    "electron": "^12.2.3",
-    "electron-builder": "^23.0.2",
+    "electron": "^44.12.1",
+    "electron-builder": "^26.18.0",
     "element-theme-chalk": "^2.13.2",
     "eslint": "^5.14.1",
     "eslint-config-airbnb-base": "^13.1.0",
     "eslint-plugin-import": "^2.16.0",
     "eslint-plugin-vue": "^5.2.2",
     "file-loader": "^1.1.4",
-    "font-list": "^1.4.5",
+    "font-list": "^2.1.0",
     "friendly-errors-webpack-plugin": "^1.6.1",
     "html-webpack-plugin": "^4.5.2",
     "js-yaml": ">=3.13.1",
@@ -112,8 +112,8 @@
     "webpack-merge": "^4.2.2"
   },
   "engines": {
-    "node": ">= 6.0.0",
-    "npm": ">= 3.0.0"
+    "node": ">= 22.12.0",
+    "npm": ">= 10.0.0"
   },
   "browserslist": [
     "> 1%",

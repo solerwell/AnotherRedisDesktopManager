@@ -195,6 +195,17 @@ npm run pack:mac
 npm run pack:linux
 ```
 
+也可以使用封装脚本（自带 Node 版本检查、按需安装、prepare 步骤；
+每个目标须在对应操作系统上构建，跨平台发布由 CI 完成）：
+
+```bash
+./pack/bin/pack.sh linux        # 或 win / win32 / mac；默认当前平台
+```
+
+```powershell
+pwsh -File pack/bin/pack.ps1 -Target win
+```
+
 
 ## 自定义格式化
 

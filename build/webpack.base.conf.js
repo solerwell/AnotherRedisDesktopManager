@@ -1,5 +1,6 @@
 'use strict'
 const path = require('path')
+const webpack = require('webpack')
 const utils = require('./utils')
 const config = require('../config')
 const vueLoaderConfig = require('./vue-loader.conf')
@@ -24,6 +25,14 @@ module.exports = {
       : config.dev.assetsPublicPath
   },
   target: 'electron-renderer',
+  plugins: [
+    // ssh2's optional native accelerators (cpu-features, sshcrypto) are compiled
+    // against node's ABI and can never load inside electron; ssh2 wraps both
+    // requires in try/catch and falls back to pure JS. Ignore the bindings so
+    // the build doesn't fail/warn when the optionals aren't compiled (npm >= 12
+    // blocks install scripts by default, and node-gyp may fail on newer node).
+    new webpack.IgnorePlugin({ resourceRegExp: /(?:cpufeatures|sshcrypto)\.node$/ }),
+  ],
   resolve: {
     extensions: ['.js', '.vue', '.json'],
     alias: {
