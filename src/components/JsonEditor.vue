@@ -91,6 +91,22 @@ export default {
         fontFamily,
       });
     },
+    pasteFromClipboard() {
+      if (this.readOnly) {
+        return;
+      }
+
+      // Monaco's built-in paste action relies on document.execCommand('paste'),
+      // which Chromium rejects in Electron renderers, so read the clipboard directly.
+      navigator.clipboard.readText().then((text) => {
+        if (!text || this.readOnly) {
+          return;
+        }
+
+        this.monacoEditor.focus();
+        this.monacoEditor.trigger('keyboard', 'paste', { text });
+      }).catch(() => {});
+    },
   },
 
   mounted() {
@@ -139,6 +155,23 @@ export default {
         },
       },
     );
+
+    // override Monaco's broken paste keybinding in Electron
+    if (!this.readOnly) {
+      this.monacoEditor.addCommand(
+        // eslint-disable-next-line no-bitwise
+        monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyV,
+        this.pasteFromClipboard,
+      );
+
+      if (process.platform !== 'darwin') {
+        this.monacoEditor.addCommand(
+          // eslint-disable-next-line no-bitwise
+          monaco.KeyMod.Shift | monaco.KeyCode.Insert,
+          this.pasteFromClipboard,
+        );
+      }
+    }
 
     // window.addEventListener("resize", this.onResize);
     // this.monacoEditor.getAction('editor.foldLevel3').run();
